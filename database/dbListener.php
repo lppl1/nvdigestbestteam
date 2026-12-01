@@ -103,6 +103,10 @@
 	}
 	$server = new rabbitMQServer("../nvdigestmq/nvRabbitMQ.ini", "nvdServer"); //This line grabs server infromation
 	$server->process_requests('requestRouter'); //This line initiates the connection to the server
+	
+	/*
+	 * this is just a test
+	 */
 
 	/*$login = doLogin("bryan", "password");
 		var_dump($login);
