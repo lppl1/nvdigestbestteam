@@ -1,0 +1,9 @@
+[Unit]
+Description=Hot Standby for Prod
+
+[Service]
+ExecStart=/usr/local/bin/watchingprod.sh
+Restart=always
+
+[Install]
+WantedBy=multi-user.target
