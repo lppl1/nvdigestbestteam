@@ -582,7 +582,7 @@ function doValidate($session_key) {
 		$stmt->execute();
 		return true;
 	}
-		function doGetTracked(){
+	function doGetTracked(){
 		$db = dbConnection();
 		$sql = "SELECT DISTINCT g.cheapshark_id FROM price_watch w JOIN games g ON g.id = w.game_id WHERE w.is_active = 1 AND g.cheapshark_id IS NOT NULL";
 		try {
@@ -590,6 +590,7 @@ function doValidate($session_key) {
 			$stmt->execute();
 			return $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
 		} catch (Exception $e) {
+			logError('logDB', 'doGetTracked', $e->getMessage());
 			return [];
 		}
 	}
@@ -602,6 +603,7 @@ function doValidate($session_key) {
 			$stmt->execute();
 			return $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
 		} catch (Exception $e) {
+			logError('logDB', 'doGetMissingDetails', $e->getMessage());
 			return [];
 		}
 	}
@@ -621,7 +623,7 @@ function doValidate($session_key) {
 			$stmt->execute();
 			return true;
 		} catch (Exception $e) {
-			logError('logs_DB', 'doSaveDetails', $e->getMessage());
+			logError('logDB', 'doSaveDetails', $e->getMessage());
 			return false;
 		}
 	}
@@ -663,8 +665,8 @@ function doValidate($session_key) {
 				$priceStmt->bind_param("iisddd", $game_id, $store_id, $deal_id, $sale, $normal, $rating);
 				$priceStmt->execute();
 				$saved++;
-			} catch (Exception $e) {
-				error_log("doSaveDeals: " . $e->getMessage());
+			} catch (Exception $e) {i
+				logError('logDB', 'doSaveDeals', $e->getMessage());
 			}
 		}
 		return $saved;
@@ -696,7 +698,7 @@ function doValidate($session_key) {
 				$priceStmt->execute();
 				$saved++;
 			} catch (Exception $e) {
-				error_log("doSavePrices: " . $e->getMessage());
+				logError('logDB', 'doSavePrices', $e->getMessage());
 			}
 		}
 		return $saved;
@@ -720,7 +722,7 @@ function doValidate($session_key) {
 				$stmt->execute();
 				$saved++;
 			} catch (Exception $e) {
-				error_log("doSaveStores: " . $e->getMessage());
+				logError('logDB', 'doSaveStores', $e->getMessage());
 			}
 		}
 		return $saved;
@@ -733,7 +735,7 @@ function doValidate($session_key) {
         		$details = $client->send_request(["type" => "steam_details", "steam_app_id" => $title, "game_id" => $game_id]);
         		if (is_array($details)) { doSaveDetails($game_id, $details); }
     		} catch (Throwable $e) {
-        			error_log("refreshDetails: " . $e->getMessage());
+        			logError('logDB', 'refreshDetails',  $e->getMessage());
     		}
 	}
 	
@@ -766,7 +768,10 @@ function doValidate($session_key) {
 				$alerts[] = $row;
 			}
 			return $alerts;
-		} catch (Exception $e) { return []; }
+		} catch (Exception $e) { 
+			logError('logDB', 'doGetTriggeredAlerts', $e->getMessage());
+			return []; 
+		}
 	}
 
 	function doMarkAlertSent($alert_id){
@@ -777,7 +782,11 @@ function doValidate($session_key) {
 			$stmt->bind_param("i", $alert_id);
 			$stmt->execute();
 			return true;
-		} catch (Exception $e) { return false; }
+		} catch (Exception $e) { 
+			//fixing logs so that things actually get sent to log queue
+			logError('logDB', 'doMarkAlertSent', $e->getMessage());
+			return false; 
+		}
 }
 
 	//maybe function to fix email stuff
