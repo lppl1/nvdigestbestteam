@@ -1,7 +1,11 @@
+var tries=0;
 $("#gameSearch").on("submit", function (e) {
     e.preventDefault();
-
-    $.ajax({
+	tries=0;
+	runSearch(term.value,tries);
+});
+function runSearch(term,tries){
+ $.ajax({
         url: "../searchData.php",
         type: "POST",
         data: {
@@ -16,7 +20,7 @@ $("#gameSearch").on("submit", function (e) {
 
             if (!Array.isArray(games) || games.length === 0) {
 		    //second part of fixing frontend on demand
-		if (term.trim().length >= 3 && tries < 2){
+		if (term.value.term.trim().length >= 3 && tries < 2){
 			$table.append('Looking up requested game...');
 			setTimeout(function() { runSearch(term, tries + 1); }, 3000);
 		}else{
@@ -42,4 +46,5 @@ $("#gameSearch").on("submit", function (e) {
             console.log("ERROR: ", jqXHR);
         }
     });
-});
+
+}
