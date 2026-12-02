@@ -1,8 +1,12 @@
 var tries=0;
+var sFlag=false;
 $("#gameSearch").on("submit", function (e) {
     e.preventDefault();
 	tries=0;
-	runSearch(term.value,tries);
+	term= $("#term").val();
+	console.log(term);
+	runSearch(term,tries);
+	
 });
 function runSearch(term,tries){
  $.ajax({
@@ -20,7 +24,7 @@ function runSearch(term,tries){
 
             if (!Array.isArray(games) || games.length === 0) {
 		    //second part of fixing frontend on demand
-		if (term.value.term.trim().length >= 3 && tries < 2){
+		if (term.trim().length >= 3 && tries < 2){
 			$table.append('Looking up requested game...');
 			setTimeout(function() { runSearch(term, tries + 1); }, 3000);
 		}else{
