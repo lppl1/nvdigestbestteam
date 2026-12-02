@@ -3,9 +3,9 @@ var sFlag=false;
 $("#gameSearch").on("submit", function (e) {
     e.preventDefault();
 	tries=0;
-	term= $("#term").val();
+	term= term;
 	console.log(term);
-	runSearch(term,tries);
+	runSearch($("#term").val(), 0);
 	
 });
 function runSearch(term,tries){
