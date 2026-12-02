@@ -25,6 +25,7 @@ function runSearch(term,tries){
             if (!Array.isArray(games) || games.length === 0) {
 		    //second part of fixing frontend on demand
 		if (term.trim().length >= 3 && tries < 2){
+			$table.empty();
 			$table.append('Looking up requested game...');
 			setTimeout(function() { runSearch(term, tries + 1); }, 3000);
 		}else{
