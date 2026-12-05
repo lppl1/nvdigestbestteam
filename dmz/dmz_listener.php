@@ -39,7 +39,7 @@ function dmzRouter($req) {
 			return $details ?: false;
  
 		case 'send_email':
-			return sendEmail($req['to'] ?? '', $req['subject'] ?? 'DealDigest', $req['body'] ?? '');
+			return sendAlertEmail($req['to'] ?? '', $req['subject'] ?? 'DealDigest', $req['body'] ?? '');
 	}
 	return false;
 }
