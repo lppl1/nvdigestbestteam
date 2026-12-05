@@ -14,16 +14,19 @@ function dmzConfig() {
 	static $cfg = null;
 	return $cfg ??= parse_ini_file(__DIR__ . "/dmz_config.ini");
 }
+
 function httpGet($url) {
-	$ch = curl_init($url);
-	curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true,  CURLOPT_USERAGENT => USER_AGENT, CURLOPT_TIMEOUT => 15]);
-	$response = curl_exec($ch);
-	$code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-	if ($response === false || $code !== 200) {
-		echo "httpGet failed (HTTP $code): $url\n";
-		logError("logDMZ", "httpGet", "HTTP $code: $url");
+	for ($try = 1; $try <= 2; $try++) {
+		$ch = curl_init($url);
+		curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_USERAGENT => USER_AGENT, CURLOPT_TIMEOUT => 30]);
+		$response = curl_exec($ch);
+		$code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+		if ($response !== false && $code === 200) return json_decode($response, true);
+		sleep(2);
 	}
-	return json_decode($response, true);	
+	echo "httpGet failed (HTTP $code): $url\n";
+	logError("logDMZ", "httpGet", "HTTP $code: $url");
+	return null;
 }
 
 //the frugal shark
@@ -77,15 +80,20 @@ function fetchSteamDetails($appId) {
 	return [
 		"steam_app_id"     => $appId,
 		"title"            => $d['name'] ?? '',
-		"developers"       => implode(', ', $d['developers'] ?? []),
-		"publishers"       => implode(', ', $d['publishers'] ?? []),
-		"release_date"     => $d['release_date']['date'] ?? '',
+		"developer"       => implode(', ', $d['developers'] ?? []),
+		"publisher"       => implode(', ', $d['publishers'] ?? []),
+		"released"     => $d['release_date']['date'] ?? '',
 		"metacritic_score" => $d['metacritic']['score'] ?? null,   // many games have none
 		"metacritic_url"   => $d['metacritic']['url'] ?? null,
 		"description"      => trim(strip_tags($d['short_description'] ?? '')),
 		"header_image"     => $d['header_image'] ?? '',
 		"genres"           => implode(', ', array_column($d['genres'] ?? [], 'description')),
 	];
+}
+//publish to DB fix
+function saveToDb($msg) {
+	(new rabbitMQClient(MQ_INI, "dmzServer"))->publish($msg);
+	return count($msg['data'] ?? $msg['deals'] ?? []);
 } 
 
 ?>
