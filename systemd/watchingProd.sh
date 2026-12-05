@@ -10,7 +10,7 @@ while true; do
     fi
     if [ $MISSES -ge 3 ]; then
         systemctl enable --now logListener
-	sed -i 's/100.117.227.3/100.110.13.34/'../nvdigestmq/nvRabbitMQ.ini 
+	sed -i 's/100.117.227.3/100.67.29.47/' /var/www/nvdigest/nvdigestmq/nvRabbitMQ.ini 
 	sudo systemctl restart apache2
     fi
     sleep 5
