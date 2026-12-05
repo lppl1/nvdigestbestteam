@@ -2,7 +2,7 @@
 Description=Hot Standby for Prod
 
 [Service]
-ExecStart=~/git/nvdigestbestteam/systemd/watchingProd.sh
+ExecStart=/home/yse/git/nvdigestbestteam/systemd/watchingProd.sh
 Restart=always
 
 [Install]
