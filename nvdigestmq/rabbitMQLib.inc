@@ -212,7 +212,8 @@ class rabbitMQClient
       $exchange->setType($this->exchange_type);
 
       $callback_queue = new AMQPQueue($channel);
-      $callback_queue->setName($this->queue."_response");
+      $callback_queue->setName($this->queue."_response".$uid);//fix to help with unack message so that thye don't liknger and clog
+      $callback_queue->setFlags(AMQP_AUTODELETE);
       $callback_queue->declare();
 			$callback_queue->bind($exchange->getName(),$this->routing_key.".response");
 
