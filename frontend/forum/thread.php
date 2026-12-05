@@ -20,11 +20,12 @@
 		</style> -->
 	</head>
 	<body>
+		<div id="banner"></div>
 		<a href="forum.php">Back to Forums</a>
 		<!--posts from forum_posts will be within h1 element-->
 		<h3>Reply?</h3>
 		<form method="post" id="reply">
-			<textarea name="body" id="body" placeholder"Message"></textarea> <br>
+			<textarea name="body" id="body" placeholder="Message"></textarea> <br>
 			<input type="submit" value="reply">
 		</form> <br> <br>
 		<table id="all_posts">
@@ -40,7 +41,8 @@
 
 		<script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.8/dist/umd/popper.min.js" integrity="sha384-I7E8VVD/ismYTF4hNIPjVp/Zjvgyol6VFvRkX/vR+Vc4jQkC+hVqc2pM8ODewa9r" crossorigin="anonymous"></script>
 		<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js" integrity="sha384-WyOxWvTyr1QaMPfiPJSv76iReVthorl5uWlFtZPyK0IEB0hGzo9y5Bp9mYanr8Bu" crossorigin="anonymous"></script>
-		<script src="viewThreads.js"></script>
+		<script src="/viewThreads.js"></script>
+		<script src="../loadBanner.js"></script>
 	</body>
 </html>
 
