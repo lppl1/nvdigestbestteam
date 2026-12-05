@@ -35,11 +35,12 @@ for ($page = 0; $page < DEAL_PAGES; $page++) {
 $missing = $mq->send_request(["type" => "get_missing_details", "limit" => STEAM_BATCH]);
 $found = 0;
 foreach (is_array($missing) ? $missing : [] as $row) {
-	if (empty($row['steam_app_id'])) continue;          
-	$details = fetchSteamDetails($row['steam_app_id']);
+	$appId = $row['steamapp_id'] ?? $row['steam_app_id'] ?? null;
+	if (empty($appId)) continue;
+	$details = fetchSteamDetails($appId);
 	$mq->publish([
 		"type"    => "save_game_details",
-		"game_id" => (int)$row['game_id'],
+		"game_id" => (int)($row['id'] ?? $row['game_id']),
 		"details" => $details,
 	]);
 	if ($details) $found++;
