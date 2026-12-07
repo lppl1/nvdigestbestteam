@@ -675,7 +675,7 @@
 				$priceStmt->bind_param("iisddd", $game_id, $store_id, $deal_id, $sale, $normal, $rating);
 				$priceStmt->execute();
 				$saved++;
-			} catch (Exception $e) {i
+			} catch (Exception $e) {
 				logError('logDB', 'doSaveDeals', $e->getMessage());
 			}
 		}
