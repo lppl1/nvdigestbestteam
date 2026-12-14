@@ -1,0 +1,18 @@
+Status: active
+
+     To                         Action      From
+     --                         ------      ----
+[ 1] 22/tcp on tailscale0       ALLOW IN    100.72.252.19             
+[ 2] 41641/udp                  ALLOW IN    Anywhere                  
+[ 3] 22                         DENY IN     Anywhere                  
+[ 4] 123/udp                    ALLOW OUT   Anywhere                   (out)
+[ 5] 3306/tcp on tailscale0     ALLOW IN    100.67.29.47              
+[ 6] 5672/tcp on tailscale0     ALLOW IN    100.126.188.81            
+[ 7] 5672/tcp on tailscale0     ALLOW IN    100.75.29.56              
+[ 8] 5672/tcp on tailscale0     ALLOW IN    100.94.137.24             
+[ 9] 5672/tcp on tailscale0     ALLOW IN    100.110.13.34             
+[10] 5672/tcp on tailscale0     ALLOW IN    100.67.29.47              
+[11] 41641/udp (v6)             ALLOW IN    Anywhere (v6)             
+[12] 22 (v6)                    DENY IN     Anywhere (v6)             
+[13] 123/udp (v6)               ALLOW OUT   Anywhere (v6)              (out)
+
