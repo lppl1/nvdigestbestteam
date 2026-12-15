@@ -97,7 +97,7 @@
 		$db = dbConnection();
 		$like = "%" . $term . "%";
 
-		$sql = "SELECT id, title, image_url, metacritic FROM games WHERE title LIKE ? LIMIT 50";
+		$sql = "SELECT g.id, title, image_url, metacritic, ROUND(AVG(r.rating), 1) AS avg_rating, COUNT(r.id) AS review_amount FROM games gLEFT JOIN reviews r ON r.game_id = g.id WHERE title LIKE ? GROUP BY g.id LIMIT 50";
 
 		        if($stmt = $db->prepare($sql)){
                 	$stmt->bind_param("s", $like);
@@ -129,8 +129,8 @@
 			$game['prices'] = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
 		}
 		//avg rating attempt
-		$sql = "SELECT ROUND(AVG(rating), 1) AS avg_rating, COUNT(*) AS review_count FROM reviews WHERE game_id = ?";
-		$game['ratings'] = array('avg_rating' => null, 'review_amount' => 0;);
+		$sql = "SELECT ROUND(AVG(rating), 1) AS avg_rating, COUNT(*) AS review_amount FROM reviews WHERE game_id = ?";
+		$game['ratings'] = array('avg_rating' => null, 'review_amount' => 0);
 		if($stmt = $db->prepare($sql)){
 			$stmt->bind_param("i", $game_id);
 			$stmt->execute();
