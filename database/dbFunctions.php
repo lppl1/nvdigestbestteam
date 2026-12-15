@@ -126,8 +126,10 @@
     		if($stmt = $db->prepare($sql)){
         		$stmt->bind_param("i", $game_id);
         		$stmt->execute();
-        		$game['prices'] = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
-    		}
+			$game['prices'] = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
+		}
+		//avg rating for final deliverable
+		$sql = "SELECT ROUND(AVG(rating), 1) AS avg_rating, COUNT(*) AS review_count FROM reviews WHERE game_id = ?";
 
     		return $game;
 	}
