@@ -45,7 +45,16 @@
 		$stmt = $db->prepare("SELECT id, mfa_code FROM users WHERE username = ? AND mfa_expires > NOW()");
 		$stmt->bind_param("s", $username);
 		$stmt->execute();
-
+		$row = $stmt->get_result()->fetch_assoc();
+		if (!$row || !password_verify($mfacode, $row['mfa_code'])){
+			return False;
+		}
+		$session_key = random_bytes(32);
+		$hex = bin2hex($session_key);
+		$stmt = $db->prepare("UPDATE users SET session_key = ?, session_created = NOW(), mfa_code = NULL, mfa_expires = NULL WHERE id = ?");
+		$stmt->bind_param("si", $hex, $row['id']);
+		$stmt->execute();
+		return $hex
 	}
 	 
 	function doLogout($session_key) {
