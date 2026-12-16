@@ -4,7 +4,7 @@
 
 	function doLogin($username, $password){
 		$db = dbConnection();
-		$selectSql = "SELECT username, password FROM users WHERE username=?";
+		$selectSql = "SELECT id, username, password, email FROM users WHERE username=?";
 	    		if($stmt = $db->prepare($selectSql)) {
         			$stmt->bind_param("s", $username);
         			$stmt->execute();
@@ -16,7 +16,7 @@
 			}
 			if(password_verify($password, $row['password'])){
 		//If the password was correct a unique randomly generated key will be added to the session_key column of the database
-			$session_key = random_bytes(32);
+			/*$session_key = random_bytes(32);
 			$hex = bin2hex($session_key);
 			$updateSql = "UPDATE users SET session_key = ?, session_created = NOW()  WHERE username = ?";
 				if($stmt = $db->prepare($updateSql)){
@@ -26,48 +26,67 @@
 			}
 			else {
 				return False;
-			}
-
-        }
-        else {
-            return False;
-        }
-    }
-        else
-        return False;
+			} */ //let us see how this works
+				$mfacode = (string)random_int(100000, 999999);
+				$hash = password_hash($mfacode, PASSWORD_DEFAULT);
+				$stmt = $db->prepare("UPDATE users SET mfa_code = ?, mfa_expires = NOW() + INTERVAL 5 MINUTE WHERE id = ?");
+				$stmt->bind_param("si", $hash, $row['id']);
+				$stmt->execute();
+				$client = new rabbitMQClient('../nvdigestmq/nvRabbitMQ.ini', 'dmzLookupServer');
+				$client->publish(["type" => "send_email", "to" => $row["email"], "subject" => "Your DealDigest login code", "body" => "your login code is $mfacode. It expires in 5 minutes so proceed with haste!"]);
+				return ['mfa' => true, 'username' => $username];
+        		} else {
+            			return False;
+        		} 
+		} //indentation so cooked
+	}
 	
-}
-function doLogout($session_key) {
-	$db = dbConnection();
-	$updateSql = "UPDATE users SET session_key = NULL WHERE session_key = ?";
-		if($stmt = $db->prepare($updateSql)) {
-			$stmt->bind_param("s", $session_key);
-			$stmt->execute();
-			return True;
-		}
-		else {
+	function doVerifymfa($username, $mfacode){
+		$db = dbConnection();
+		$stmt = $db->prepare("SELECT id, mfa_code FROM users WHERE username = ? AND mfa_expires > NOW()");
+		$stmt->bind_param("s", $username);
+		$stmt->execute();
+		$row = $stmt->get_result()->fetch_assoc();
+		if (!$row || !password_verify($mfacode, $row['mfa_code'])){
 			return False;
 		}
-}
+		$session_key = random_bytes(32);
+		$hex = bin2hex($session_key);
+		$stmt = $db->prepare("UPDATE users SET session_key = ?, session_created = NOW(), mfa_code = NULL, mfa_expires = NULL WHERE id = ?");
+		$stmt->bind_param("si", $hex, $row['id']);
+		$stmt->execute();
+		return $hex;
+	}
+	 
+	function doLogout($session_key) {
+		$db = dbConnection();
+		$updateSql = "UPDATE users SET session_key = NULL WHERE session_key = ?";
+			if($stmt = $db->prepare($updateSql)) {
+				$stmt->bind_param("s", $session_key);
+				$stmt->execute();
+				return True;
+			} else {
+				return False;
+			}
+	}
 
 		
-function doValidate($session_key) {
-	$db = dbConnection();
-	$selectSql = "SELECT username FROM users WHERE session_key = ? AND session_created > NOW() - INTERVAL 2 HOUR";
-	if($stmt = $db->prepare($selectSql)){
-		$stmt->bind_param("s", $session_key);
-		$stmt->execute();
-		$result = $stmt->get_result();
-		$row = $result->fetch_assoc();
-		if ($row == null) {
+	function doValidate($session_key) {
+		$db = dbConnection();
+		$selectSql = "SELECT username FROM users WHERE session_key = ? AND session_created > NOW() - INTERVAL 2 HOUR";
+		if($stmt = $db->prepare($selectSql)){
+			$stmt->bind_param("s", $session_key);
+			$stmt->execute();
+			$result = $stmt->get_result();
+			$row = $result->fetch_assoc();
+			if ($row == null) {
+				return False;
+			}
+				return True;
+		} else {
 			return False;
 		}
-			return True;
 	}
-	else {
-		return False;
-	}
-}
 
 
 	function doRegister($username, $password, $email){
@@ -80,19 +99,18 @@ function doValidate($session_key) {
 		$insertSql = "INSERT INTO users (username, password, email) VALUES (?, ?, ?)";
 			if($stmt = $db->prepare($insertSql)) {
 		$stmt->bind_param("sss", $username, $hashedPassword, $email);
-			try {
-				$stmt->execute();
-				$new_id = $db->insert_id;
-				$db->query("INSERT INTO wallets (user_id, balance) VALUES (" . (int)$new_id . ", 100.00)");
-				return True;
-			}
+		try {
+			$stmt->execute();
+			$new_id = $db->insert_id;
+			$db->query("INSERT INTO wallets (user_id, balance) VALUES (" . (int)$new_id . ", 100.00)");
+			return True;
+		}
 		catch (Exception $e) {
+			logError('logDB', 'doRegister', $e->getMessage());
 			return False;
 		}
 
-			}
-	
-		else {
+		} else {
 			return False;
 		}
 	}
@@ -100,7 +118,7 @@ function doValidate($session_key) {
 		$db = dbConnection();
 		$like = "%" . $term . "%";
 
-		$sql = "SELECT id, title, image_url, metacritic FROM games WHERE title LIKE ? LIMIT 50";
+		$sql = "SELECT g.id, title, image_url, metacritic, ROUND(AVG(r.rating), 1) AS avg_rating, COUNT(r.id) AS review_amount FROM games gLEFT JOIN reviews r ON r.game_id = g.id WHERE title LIKE ? GROUP BY g.id LIMIT 50";
 
 		        if($stmt = $db->prepare($sql)){
                 	$stmt->bind_param("s", $like);
@@ -110,7 +128,7 @@ function doValidate($session_key) {
 			}
 			return array();
 
-}
+	}
 	function doGetGame($game_id){
 		$db = dbConnection();
 		$sql = "SELECT * FROM games WHERE id = ?";
@@ -125,15 +143,22 @@ function doValidate($session_key) {
         		return False;
     		}
    		 $sql = "SELECT s.name AS store, p.store_id, p.sale_price, p.normal_price, p.deal_id FROM game_prices p JOIN stores s ON s.id = p.store_id WHERE p.game_id = ? ORDER BY p.sale_price ASC";
-    $game['prices'] = array();
-    if($stmt = $db->prepare($sql)){
-        $stmt->bind_param("i", $game_id);
-        $stmt->execute();
-        $game['prices'] = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
-    }
-
-    return $game;
-}
+    		$game['prices'] = array();
+    		if($stmt = $db->prepare($sql)){
+        		$stmt->bind_param("i", $game_id);
+        		$stmt->execute();
+			$game['prices'] = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
+		}
+		//avg rating attempt
+		$sql = "SELECT ROUND(AVG(rating), 1) AS avg_rating, COUNT(*) AS review_amount FROM reviews WHERE game_id = ?";
+		$game['ratings'] = array('avg_rating' => null, 'review_amount' => 0);
+		if($stmt = $db->prepare($sql)){
+			$stmt->bind_param("i", $game_id);
+			$stmt->execute();
+			$game['ratings'] = $stmt->get_result()->fetch_assoc();
+		}
+    		return $game;
+	}
 	function sessionUser($db, $session_key){
     		$sql = "SELECT id FROM users WHERE session_key = ? AND session_created > NOW() - INTERVAL 2 HOUR";
     		if($stmt = $db->prepare($sql)){
@@ -161,6 +186,7 @@ function doValidate($session_key) {
 			return True;
 		}
 		catch (Exception $e) {
+			logError('logDB', 'doLibraryAdd', $e->getMessage());
 			return False;
 		}
 	}
@@ -179,6 +205,7 @@ function doValidate($session_key) {
 			return $stmt->affected_rows > 0;
 		}
 		catch (Exception $e) {
+			logError('logDB', 'doLibraryRemove', $e->getMessage());
 			return False;
 		}
 	}
@@ -197,6 +224,7 @@ function doValidate($session_key) {
 			return $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
 		}
 		catch (Exception $e) {
+			logError('logDB', 'doLibraryList', $e->getMessage());
 			return False;
 		}
 	}
@@ -216,6 +244,7 @@ function doValidate($session_key) {
 			$stmt->execute();
 			return true;
 		} catch (exception $e) {
+			logError('logDB', 'doAddReview', $e->getMessage());
 			return false;
 		}
 	}
@@ -243,6 +272,7 @@ function doValidate($session_key) {
 			$stmt->execute();
 			return $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
 		} catch (exception $e){
+			logError('logDB', 'doThreadList', $e->getMessage());
 			return false;
 		}	
 	}
@@ -266,6 +296,7 @@ function doValidate($session_key) {
 			$stmt->execute();
 			return $thread_id;
 		} catch (exception $e){
+			logError('logDB', 'doCreateThread', $e->getMessage());
 			return false;
 		}
 	}
@@ -291,6 +322,7 @@ function doValidate($session_key) {
 			$stmt->execute();
 			return true;
 		} catch (exception $e){
+			logError('logDB', 'doThreadReply', $e->getMessage());
 			return false;
 		}
 	}
@@ -320,6 +352,7 @@ function doValidate($session_key) {
 			$stmt->execute();
 			return ["id"=> $squad_ID, "join_code"=> $code];
 		} catch (exception $e){
+			logError('logDB', 'doCreateSquad', $e->getMessage());
 			return false;
 		}
 	}
@@ -344,6 +377,7 @@ function doValidate($session_key) {
 			$stmt->execute();
 			return $squad_ID;
 		} catch (exception $e) {
+			logError('logDB', 'doJoinSquad', $e->getMessage());
 			return false;
 		}
 	}
@@ -373,6 +407,7 @@ function doValidate($session_key) {
 			$stmt->execute();
 			return true;
 		} catch (exception $e) {
+			logError('logDB', 'doSNominate', $e->getMessage());
 			return false;
 		}
 	}
@@ -411,27 +446,27 @@ function doValidate($session_key) {
 		return $squad;
 	}
 	function doWatchAdd($session_key, $game_id, $target_price){
-	$db = dbConnection();
-	$user_id = sessionUser($db, $session_key);
-	if ($user_id === null) {
-		return False;
+		$db = dbConnection();
+		$user_id = sessionUser($db, $session_key);
+		if ($user_id === null) {
+			return False;
+		}
+		if ($target_price <= 0) {
+			return False;
+		}
+		$sql = "INSERT INTO price_watch (user_id, game_id, target_price) VALUES (?, ?, ?)
+	        	ON DUPLICATE KEY UPDATE target_price = VALUES(target_price)";
+		try {
+			$stmt = $db->prepare($sql);
+			$stmt->bind_param("iid", $user_id, $game_id, $target_price);
+			$stmt->execute();
+			return True;
+		}
+		catch (Exception $e) {
+			logError('logDB', 'doWatchAdd', $e->getMessage());
+			return False;
+		}
 	}
-	if ($target_price <= 0) {
-		return False;
-	}
-	$sql = "INSERT INTO price_watch (user_id, game_id, target_price)
-	        VALUES (?, ?, ?)
-	        ON DUPLICATE KEY UPDATE target_price = VALUES(target_price)";
-	try {
-		$stmt = $db->prepare($sql);
-		$stmt->bind_param("iid", $user_id, $game_id, $target_price);
-		$stmt->execute();
-		return True;
-	}
-	catch (Exception $e) {
-		return False;
-	}
-}
 
 	function doWatchList($session_key){
 		$db = dbConnection();
@@ -447,6 +482,7 @@ function doValidate($session_key) {
 			return $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
 		}	
 		catch (Exception $e) {
+			logError('logDB', 'doWatchList', $e->getMessage());
 			return False;
 		}
 }
@@ -465,6 +501,7 @@ function doValidate($session_key) {
 			return $stmt->affected_rows > 0;
 		}
 		catch (Exception $e) {
+			logError('logDB', 'doWatchRemove', $e->getMessage());
 			return False;
 		}
 
@@ -541,6 +578,7 @@ function doValidate($session_key) {
 			return true;
 		} catch (exception $e){
 			$db->rollback(); //undo everything if any step failed
+			logError('logDB', 'doPurchase', $e->getMessage());
 			return false;
 		}
 	}
@@ -582,7 +620,7 @@ function doValidate($session_key) {
 		$stmt->execute();
 		return true;
 	}
-		function doGetTracked(){
+	function doGetTracked(){
 		$db = dbConnection();
 		$sql = "SELECT DISTINCT g.cheapshark_id FROM price_watch w JOIN games g ON g.id = w.game_id WHERE w.is_active = 1 AND g.cheapshark_id IS NOT NULL";
 		try {
@@ -590,6 +628,7 @@ function doValidate($session_key) {
 			$stmt->execute();
 			return $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
 		} catch (Exception $e) {
+			logError('logDB', 'doGetTracked', $e->getMessage());
 			return [];
 		}
 	}
@@ -602,6 +641,7 @@ function doValidate($session_key) {
 			$stmt->execute();
 			return $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
 		} catch (Exception $e) {
+			logError('logDB', 'doGetMissingDetails', $e->getMessage());
 			return [];
 		}
 	}
@@ -621,7 +661,7 @@ function doValidate($session_key) {
 			$stmt->execute();
 			return true;
 		} catch (Exception $e) {
-			logError('logs_DB', 'doSaveDetails', $e->getMessage());
+			logError('logDB', 'doSaveDetails', $e->getMessage());
 			return false;
 		}
 	}
@@ -664,7 +704,7 @@ function doValidate($session_key) {
 				$priceStmt->execute();
 				$saved++;
 			} catch (Exception $e) {
-				error_log("doSaveDeals: " . $e->getMessage());
+				logError('logDB', 'doSaveDeals', $e->getMessage());
 			}
 		}
 		return $saved;
@@ -696,7 +736,7 @@ function doValidate($session_key) {
 				$priceStmt->execute();
 				$saved++;
 			} catch (Exception $e) {
-				error_log("doSavePrices: " . $e->getMessage());
+				logError('logDB', 'doSavePrices', $e->getMessage());
 			}
 		}
 		return $saved;
@@ -720,7 +760,7 @@ function doValidate($session_key) {
 				$stmt->execute();
 				$saved++;
 			} catch (Exception $e) {
-				error_log("doSaveStores: " . $e->getMessage());
+				logError('logDB', 'doSaveStores', $e->getMessage());
 			}
 		}
 		return $saved;
@@ -733,7 +773,7 @@ function doValidate($session_key) {
         		$details = $client->send_request(["type" => "steam_details", "steam_app_id" => $title, "game_id" => $game_id]);
         		if (is_array($details)) { doSaveDetails($game_id, $details); }
     		} catch (Throwable $e) {
-        			error_log("refreshDetails: " . $e->getMessage());
+        			logError('logDB', 'refreshDetails',  $e->getMessage());
     		}
 	}
 	
@@ -766,7 +806,10 @@ function doValidate($session_key) {
 				$alerts[] = $row;
 			}
 			return $alerts;
-		} catch (Exception $e) { return []; }
+		} catch (Exception $e) { 
+			logError('logDB', 'doGetTriggeredAlerts', $e->getMessage());
+			return []; 
+		}
 	}
 
 	function doMarkAlertSent($alert_id){
@@ -777,7 +820,11 @@ function doValidate($session_key) {
 			$stmt->bind_param("i", $alert_id);
 			$stmt->execute();
 			return true;
-		} catch (Exception $e) { return false; }
+		} catch (Exception $e) { 
+			//fixing logs so that things actually get sent to log queue
+			logError('logDB', 'doMarkAlertSent', $e->getMessage());
+			return false; 
+		}
 }
 
 	//maybe function to fix email stuff
@@ -813,4 +860,59 @@ function doValidate($session_key) {
 		}
 	}
 	**/
+	//pfp stuff
+	function doGetPFP($session_key){
+		$db = dbConnection();
+		$id = sessionUser($db, $session_key);
+		if ($id == null){
+			return False;
+		}
+		$stmt = $db->prepare("SELECT username, email, pfp FROM users WHERE id = ?");
+		$stmt->bind_param("i", $id);
+		$stmt->execute();
+		return $stmt->get_result()->fetch_assoc();
+
+	}
+
+	function doChangeUsername($session_key, $new_name){
+		$db = dbConnection();
+		$id = sessionUser($db, $session_key);
+		if ($id === null || $new_name === ''){
+			return False;
+		}
+		$stmt = $db->prepare("UPDATE users SET username = ? WHERE id = ? AND NOT EXISTS (SELECT 1 FROM (SELECT id FROM users WHERE username = ?) t) ");
+		$stmt->bind_param("sis", $new_name, $id, $new_name);
+		$stmt->execute();
+		return $stmt->affected_rows > 0;
+	}
+
+	function doChangePass($session_key, $old_pass, $new_pass){
+		$db = dbConnection();
+		$id = sessionUser($db, $session_key);
+		if ($id === null || $new_pass === ''){
+			return False;
+		}
+		$stmt = $db->prepare("SELECT password FROM users WHERE id = ?");
+		$stmt->bind_param("i", $id);
+		$stmt->execute();
+		$row = $stmt->get_result()->fetch_assoc();
+		if (!password_verify($old_pass, $row['password'])){
+			return False;
+		}
+		$new_hash = password_hash($new_pass, PASSWORD_DEFAULT);
+		$stmt = $db->prepare("UPDATE users SET password = ? WHERE id = ?");
+		$stmt->bind_param("si", $new_hash, $id);
+		return $stmt->execute();
+	}
+
+	function doUpdatePFP($session_key, $pfp){
+		$db = dbConnection();
+		$id = sessionUser($db, $session_key);
+		if ($id === null){
+			return False;
+		}
+		$stmt = $db->prepare("UPDATE users SET pfp = ? WHERE id = ?");
+		$stmt->bind_param("si", $pfp, $id);
+		return $stmt->execute();
+	}
 ?>

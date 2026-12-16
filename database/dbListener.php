@@ -100,6 +100,21 @@
 		else if ($request['type'] == 'mark_alert_sent'){ 
 			return doMarkEmail((int)($request['alert_id']??0));
 		}
+		else if ($request['type'] == 'verify_mfa'){//mfa
+			return doVerifymfa($request['username'] ?? '', $request['code'] ?? '');
+		}
+		else if($request['type'] == 'get_pfp'){ //pfp
+			return doGetPFP($request['session_key'] ?? '');	
+		}
+		else if($request['type'] == 'change_username'){
+			return doChangeUsername($request['session_key'] ?? '', trim($request['new_name'] ?? ''));
+		}
+		else if($request['type'] == 'change_pass'){
+			return doChangePass($request['session_key'] ?? '', $request['old_pass'] ?? '', $request['new_pass'] ?? '');
+		}
+		else if($request['type'] == 'update_pfp'){
+			return doUpdatePFP($request['session_key'] ?? '', $request['pfp'] ?? '');
+		}
 	}
 	$server = new rabbitMQServer("../nvdigestmq/nvRabbitMQ.ini", "nvdServer"); //This line grabs server infromation
 	$server->process_requests('requestRouter'); //This line initiates the connection to the server
