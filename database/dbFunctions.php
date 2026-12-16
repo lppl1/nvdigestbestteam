@@ -32,16 +32,22 @@
 				$stmt = $db->prepare("UPDATE users SET mfa_code = ?, mfa_expires = NOW() + INTERVAL 5 MINUTE WHERE id = ?");
 				$stmt->bind_param("si", $hash, $row['id']);
 				$stmt->execute();
-
-        }
-        else {
-            return False;
-        }
-    }
-        else
-        return False;
+				$client = new rabbitMQClient('../nvdigestmq/nvRabbitMQ.ini', 'dmzLookupServer');
+				$client->publish(["type" => "send_mfa", "email" => $row['email'], "code" => $mfacode);
+				return ['mfa' => true, 'username' => $username];
+        		} else {
+            			return False;
+        		} 
+	} //indentation so cooked
 	
-}
+	function doVerifymfa($username, $mfacode){
+		$db = dbConnection();
+		$stmt = $db->prepare("SELECT id, mfa_code FROM users WHERE username = ? AND mfa_expires > NOW()");
+		$stmt->bind_param("s", $username);
+		$stmt->execute();
+
+	}
+	 
 	function doLogout($session_key) {
 		$db = dbConnection();
 		$updateSql = "UPDATE users SET session_key = NULL WHERE session_key = ?";
