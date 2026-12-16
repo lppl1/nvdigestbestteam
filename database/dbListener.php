@@ -113,7 +113,7 @@
 			return doChangePass($request['session_key'] ?? '', $request['old_pass'] ?? '', $request['new_pass'] ?? '');
 		}
 		else if($request['type'] == 'update_pfp'){
-			return doUpdatePFP($request['session_key'] ?? '', $request['php'] ?? '');
+			return doUpdatePFP($request['session_key'] ?? '', $request['pfp'] ?? '');
 		}
 	}
 	$server = new rabbitMQServer("../nvdigestmq/nvRabbitMQ.ini", "nvdServer"); //This line grabs server infromation

@@ -889,14 +889,14 @@
 	function doChangePass($session_key, $old_pass, $new_pass){
 		$db = dbConnection();
 		$id = sessionUser($db, $session_key);
-		if ($id === null || $newpass === ''){
+		if ($id === null || $new_pass === ''){
 			return False;
 		}
 		$stmt = $db->prepare("SELECT password FROM users WHERE id = ?");
 		$stmt->bind_param("i", $id);
 		$stmt->execute();
 		$row = $stmt->get_result()->fetch_assoc();
-		if (!pass_verify($old_pass, $row['password'])){
+		if (!password_verify($old_pass, $row['password'])){
 			return False;
 		}
 		$new_hash = password_hash($new_pass, PASSWORD_DEFAULT);
@@ -908,6 +908,9 @@
 	function doUpdatePFP($session_key, $pfp){
 		$db = dbConnection();
 		$id = sessionUser($db, $session_key);
+		if ($id === null){
+			return False;
+		}
 		$stmt = $db->prepare("UPDATE users SET pfp = ? WHERE id = ?");
 		$stmt->bind_param("si", $pfp, $id);
 		return $stmt->execute();
