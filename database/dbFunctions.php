@@ -686,7 +686,10 @@
 				$thumb = $d['thumb'] ?? null;
 				$released = (!empty($d['releaseDate']) && (int)$d['releaseDate'] > 0) ? date('Y-m-d', (int)$d['releaseDate']) : null;
 				$meta = ((int)($d['metacriticScore'] ?? 0)) ?: null;
-				$gameStmt->bind_param("iisssi", $cs, $steam, $title, $thumb, $released, $meta);
+				$srText = $d['steamRatingText'] ?? null;
+                		$srPct = ((int)($d['steamRatingPercent'] ?? 0)) ?: null;
+                		$srCount = ((int)($d['steamRatingCount'] ?? 0)) ?: null;
+                		$gameStmt->bind_param("iisssisii", $cs, $steam, $title, $thumb, $released, $meta, $srText, $srPct, $srCount);
 				$gameStmt->execute();
 
 				$findStmt->bind_param("i", $cs);
