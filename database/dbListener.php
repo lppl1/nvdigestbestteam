@@ -103,6 +103,18 @@
 		else if ($request['type'] == 'verify_mfa'){//mfa
 			return doVerifymfa($request['username'] ?? '', $request['code'] ?? '');
 		}
+		else if($request['type'] == 'get_pfp'){ //pfp
+			
+		}
+		else if($request['type'] == 'change_username'){
+
+		}
+		else if($request['type'] == 'change_pass'){
+
+		}
+		else if($request['type'] == 'update_pfp"){
+
+		}
 	}
 	$server = new rabbitMQServer("../nvdigestmq/nvRabbitMQ.ini", "nvdServer"); //This line grabs server infromation
 	$server->process_requests('requestRouter'); //This line initiates the connection to the server

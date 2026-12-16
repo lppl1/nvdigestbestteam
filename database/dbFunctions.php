@@ -900,7 +900,7 @@
 			return False;
 		}
 		$new_hash = password_hash($new_pass, PASSWORD_DEFAULT);
-		$stmt $db->prepare("UPDATE users SET password = ? WHERE id = ?");
+		$stmt = $db->prepare("UPDATE users SET password = ? WHERE id = ?");
 		$stmt->bind_param("si", $new_hash, $id);
 		return $stmt->execute();
 	}
