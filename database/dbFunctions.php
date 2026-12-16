@@ -860,4 +860,22 @@
 		}
 	}
 	**/
+	//pfp stuff
+	function doGetPFP($session_key){
+		$db = dbConnection();
+		$id = sessionUser($db, $session_key);
+
+	}
+
+	function doChangeUsername(){
+
+	}
+
+	function doChangePass(){
+
+	}
+
+	function doUpdatePFP(){
+
+	}
 ?>
