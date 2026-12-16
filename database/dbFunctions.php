@@ -874,12 +874,35 @@
 
 	}
 
-	function doChangeUsername(){
-
+	function doChangeUsername($session_key, $new_name){
+		$db = dbConnection();
+		$id = sessionUser($db, $session_key);
+		if ($id === null || $new_name === ''){
+			return False;
+		}
+		$stmt = $db->prepare("UPDATE users SET username = ? WHERE id = ? AND NOT EXISTS (SELECT 1 FROM (SELECT id FROM users WHERE username = ?) t) ");
+		$stmt->bind_param("sis", $new_name, $id, $new_name);
+		$stmt->execute();
+		return $stmt->affected_rows > 0;
 	}
 
-	function doChangePass(){
-
+	function doChangePass($session_key, $old_pass, $new_pass){
+		$db = dbConnection();
+		$id = sessionUser($db, $session_key);
+		if ($id === null || $newpass === ''){
+			return False;
+		}
+		$stmt = $db->prepare("SELECT password FROM users WHERE id = ?");
+		$stmt->bind_param("i", $id);
+		$stmt->execute();
+		$row = $stmt->get_result()->fetch_assoc();
+		if (!pass_verify($old_pass, $row['password'])){
+			return False;
+		}
+		$new_hash = password_hash($new_pass, PASSWORD_DEFAULT);
+		$stmt $db->prepare("UPDATE users SET password = ? WHERE id = ?");
+		$stmt->bind_param("si", $new_hash, $id);
+		return $stmt->execute();
 	}
 
 	function doUpdatePFP($session_key, $pfp){
