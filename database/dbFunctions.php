@@ -33,12 +33,13 @@
 				$stmt->bind_param("si", $hash, $row['id']);
 				$stmt->execute();
 				$client = new rabbitMQClient('../nvdigestmq/nvRabbitMQ.ini', 'dmzLookupServer');
-				$client->publish(["type" => "send_mfa", "email" => $row['email'], "code" => $mfacode);
+				$client->publish(["type" => "send_mfa", "email" => $row['email'], "code" => $mfacode]);
 				return ['mfa' => true, 'username' => $username];
         		} else {
             			return False;
         		} 
-	} //indentation so cooked
+		} //indentation so cooked
+	}
 	
 	function doVerifymfa($username, $mfacode){
 		$db = dbConnection();
@@ -54,7 +55,7 @@
 		$stmt = $db->prepare("UPDATE users SET session_key = ?, session_created = NOW(), mfa_code = NULL, mfa_expires = NULL WHERE id = ?");
 		$stmt->bind_param("si", $hex, $row['id']);
 		$stmt->execute();
-		return $hex
+		return $hex;
 	}
 	 
 	function doLogout($session_key) {

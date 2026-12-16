@@ -100,6 +100,9 @@
 		else if ($request['type'] == 'mark_alert_sent'){ 
 			return doMarkEmail((int)($request['alert_id']??0));
 		}
+		else if ($request['type'] == 'verify_mfa'){//mfa
+			return doVerifymfa($request['username'] ?? '', $request['code'] ?? '');
+		}
 	}
 	$server = new rabbitMQServer("../nvdigestmq/nvRabbitMQ.ini", "nvdServer"); //This line grabs server infromation
 	$server->process_requests('requestRouter'); //This line initiates the connection to the server
