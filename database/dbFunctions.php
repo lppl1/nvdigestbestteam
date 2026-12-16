@@ -33,7 +33,7 @@
 				$stmt->bind_param("si", $hash, $row['id']);
 				$stmt->execute();
 				$client = new rabbitMQClient('../nvdigestmq/nvRabbitMQ.ini', 'dmzLookupServer');
-				$client->publish(["type" => "send_mfa", "email" => $row['email'], "code" => $mfacode]);
+				$client->publish(["type" => "send_email", "to" => $row[ "email"], "subject" => "Your DealDigest login code", "body" => "your login code is $mfacode. It expires in 5 minutes so proceed with haste!");
 				return ['mfa' => true, 'username' => $username];
         		} else {
             			return False;
