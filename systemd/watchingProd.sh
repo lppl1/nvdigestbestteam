@@ -9,7 +9,7 @@ while true; do
         MISSES=$((MISSES+1))
     fi
     if [ $MISSES -ge 3 ]; then
-	sed -i 's/100.117.227.3/100.67.29.47/' /var/www/nvdigest/nvdigestmq/nvRabbitMQ.ini
+	sed -i 's/100.117.227.3/100.67.29.47/' /opt/dealdigest/frontend/current/nvdigestmq/nvRabbitMQ.ini
 	systemctl enable --now frontendListener 
 	sudo systemctl restart apache2
     fi
