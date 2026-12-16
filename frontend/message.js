@@ -1,4 +1,5 @@
 
+//For login and registration
 $("#info").on("submit",function(e)
 {
 e.preventDefault();
@@ -29,21 +30,71 @@ $.ajax({
 
 });
 
-//ERROR POPUP RELATED
-//test button. Will Delete
+//For verification
 
-$("#closePopup").on("click",function()
+$("#verify_mfa").on("submit",function(e)
+{
+e.preventDefault();
+var loginData=$(this).serialize();
+
+//Send form data without page reload
+$.ajax({
+        url:"login.php", 
+        type:"POST", 
+        data: loginData, 
+        dataType:"json",
+        success: function(data,status,jqXHR) 
+        {
+    console.log("Data received:",data);
+	testCredentials(data);
+        },
+        error: function(jqXHR,textStatus,error){
+        console.log("ERROR: ",error);
+        console.log("ERROR: ",textStatus);
+        console.log("ERROR: ",jqXHR);
+        }
+
+
+});
+
+
+});
+
+
+//POPUP RELATED
+
+$("#closeError").on("click",function()
 	{
-	showPopup();
+	showErrorPopup();
 	}
 
 );
+
+$("#closeMfa").on("click",function()
+        {
+        showMfaPopup();
+        }
+
+);
+
 //Show warning
-function showPopup()
+function showErrorPopup()
 {
-$(".popup").toggle();
+$(".popup-error").toggle();
+
+
 }
-//END OF ERROR POPUPS
+
+//Show Mfa
+function showMfaPopup()
+{
+$(".popup-mfa").toggle();
+
+
+}
+
+
+//END OF POPUPS
 
 //Success
 function testCredentials(data){
@@ -51,10 +102,12 @@ function testCredentials(data){
 	if(data.type=="register")
 	{
 	if(data.validate==true){
+	
 	window.location.replace("login.html");
+
 	}
 	else if(data.validate==false){
-	showPopup();
+	showErrorPopup();
 	}
 	
 	}
@@ -62,8 +115,8 @@ function testCredentials(data){
 	if(data.type=="login")
 	{
 		if(data.validate!=false){
-	document.cookie = "session_key="+data.validate;
-	window.location.replace("home.php");
+		showMfaPopup();
+	
 	
 	}
 	else if(data.validate==false){
@@ -71,4 +124,25 @@ function testCredentials(data){
 	}
 	
 	}
+
+	if(data.type=="mfa"){
+		if(data.validate==true){
+
+	        	loadHome(data.validate);
+
+        	}
+       	 	else if(data.validate==false){
+        		alert("Incorrect. Try again.");
+       		}
+
+	}
+}
+
+
+
+function loadHome(token){
+	window.location.replace("login.html");
+	document.cookie = "session_key="+data.validate;
+
+
 }

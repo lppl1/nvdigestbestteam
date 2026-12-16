@@ -5,7 +5,7 @@
         <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
         <script src="message.js" defer></script>
         <style>
-        .popup{
+        .popup-error{
                 position: absolute;
                 top: 15%;
                 left: 50%;
@@ -20,7 +20,25 @@
                 display: none;
                         border: 4px solid black;
                 }
-        #closePopup {
+
+	.popup-mfa{
+                position: absolute;
+                top: 15%;
+                left: 50%;
+                transform: translate(-50%, -50%);
+                width: 400px;
+                height: 200px;
+                text-align: center;
+                background-color: #9e9e9e;
+                        color:black;
+                box-sizing: border-box;
+                padding: 10px;
+                display: none;
+                        border: 4px solid black;
+                }
+
+
+        .closePopup {
         position:absolute;
         right:20px;
         top:15px;
@@ -43,11 +61,23 @@
         </form>
         <button onclick="location.href='index.html'">Home Page</button>
 
-        <div class=popup>
-                <button id=closePopup>X</button>
+        <div class=popup-error>
+                <button class="closePopup" id="closeError">X</button>
                 <h2>Error</h2>	
                 <p id=message>Invalid Credentials. Please try again!</p>
         </div>
+
+        <div class=popup-mfa>
+         <form method="post" action="login.php" name="verify_mfa" id="verify_mfa" >
+		 <input type=hidden name="type" value="mfa"></input>
+		<button class="closePopup" type="button" id="closeMfa">X</button>
+                <h2>Verify</h2>
+                <p id=mfa_message>A code was just sent to your email. Please submit to continue.</p>
+      		<input style="padding: 10px; text-align:center;" name="code">
+		<button type=submit style="padding: 10px 20px;">Submit</button>
+	 </form> 
+	  </div>
+
         <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.8/dist/umd/popper.min.js" integrity="sha384-I7E8VVD/ismYTF4hNIPjVp/Zjvgyol6VFvRkX/vR+Vc4jQkC+hVqc2pM8ODewa9r" crossorigin="anonymous"></script>
         <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js" integrity="sha384-WyOxWvTyr1QaMPfiPJSv76iReVthorl5uWlFtZPyK0IEB0hGzo9y5Bp9mYanr8Bu" crossorigin="anonymous"></script>
 </body>
