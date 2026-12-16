@@ -864,6 +864,13 @@
 	function doGetPFP($session_key){
 		$db = dbConnection();
 		$id = sessionUser($db, $session_key);
+		if ($id == null){
+			return False;
+		}
+		$stmt = $db->prepare("SELECT username, email, pfp FROM users WHERE id = ?");
+		$stmt->bind_param("i", $id);
+		$stmt->execute();
+		return $stmt->get_result()->fetch_assoc();
 
 	}
 
@@ -875,7 +882,11 @@
 
 	}
 
-	function doUpdatePFP(){
-
+	function doUpdatePFP($session_key, $pfp){
+		$db = dbConnection();
+		$id = sessionUser($db, $session_key);
+		$stmt = $db->prepare("UPDATE users SET pfp = ? WHERE id = ?");
+		$stmt->bind_param("si", $pfp, $id);
+		return $stmt->execute();
 	}
 ?>
