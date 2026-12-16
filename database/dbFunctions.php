@@ -4,7 +4,7 @@
 
 	function doLogin($username, $password){
 		$db = dbConnection();
-		$selectSql = "SELECT username, password FROM users WHERE username=?";
+		$selectSql = "SELECT id, username, password, email FROM users WHERE username=?";
 	    		if($stmt = $db->prepare($selectSql)) {
         			$stmt->bind_param("s", $username);
         			$stmt->execute();
@@ -16,7 +16,7 @@
 			}
 			if(password_verify($password, $row['password'])){
 		//If the password was correct a unique randomly generated key will be added to the session_key column of the database
-			$session_key = random_bytes(32);
+			/*$session_key = random_bytes(32);
 			$hex = bin2hex($session_key);
 			$updateSql = "UPDATE users SET session_key = ?, session_created = NOW()  WHERE username = ?";
 				if($stmt = $db->prepare($updateSql)){
@@ -26,7 +26,12 @@
 			}
 			else {
 				return False;
-			}
+			} */ //let us see how this works
+				$mfacode = (string)random_int(100000, 999999);
+				$hash = password_hash($mfacode, PASSWORD_DEFAULT);
+				$stmt = $db->prepare("UPDATE users SET mfa_code = ?, mfa_expires = NOW() + INTERVAL 5 MINUTE WHERE id = ?");
+				$stmt->bind_param("si", $hash, $row['id']);
+				$stmt->execute();
 
         }
         else {
