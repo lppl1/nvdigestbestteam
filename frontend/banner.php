@@ -52,6 +52,10 @@ $client = new rabbitMQClient("nvdigestmq/nvRabbitMQ.ini", "nvdServer");
 $pfp_nurl = $client->send_request($request);
 
 $pfp_url=json_encode($pfp_nurl['pfp']);
+if($pfp_url == NULL)
+{
+	$pfp_url="https://external-content.duckduckgo.com/iu/?u=https%3A%2F%2Fwww.spriters-resource.com%2Fmedia%2Fassets%2F490%2F509772.png%3Fupdated%3D1768327639&f=1&nofb=1&ipt=98ab043a4256ceff6b1e12a38829ceadc0380a75cf9079fda426bb467efabeab&ipo=images";
+
 ?>
 <nav class="navbar navbar-expand-lg navbar-dark flex-md-row bd-navbar p-2 bg-dark text-white">
 <div class="container-fluid">
