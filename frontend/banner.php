@@ -52,7 +52,7 @@ width: 25%;
 <div class="collapse navbar-collapse" id="navbarSupportedContent">
 <ul class="navbar-nav me-auto mb-2 mb-lg-0">
 	<li class="nav-item">
-<a class="navbar-brand" href="../profile.php"><img src="https://external-content.duckduckgo.com/iu/?u=https%3A%2F%2Fwww.spriters-resource.com%2Fmedia%2Fassets%2F490%2F509772.png%3Fupdated%3D1768327639&f=1&nofb=1&ipt=98ab043a4256ceff6b1e12a38829ceadc0380a75cf9079fda426bb467efabeab&ipo=images" alt="Logo" width="30" height="24" class="d-inline-block align-text-top"> Profile</a>
+<a class="navbar-brand" href="../profile.php"><img src="https://external-content.duckduckgo.com/iu/?u=https%3A%2F%2Fwww.spriters-resource.com%2Fmedia%2Fassets%2F490%2F509772.png%3Fupdated%3D1768327639&f=1&nofb=1&ipt=98ab043a4256ceff6b1e12a38829ceadc0380a75cf9079fda426bb467efabeab&ipo=images" alt="Logo" width="30" height="24" class="d-inline-block align-text-top" id="pfp"> Profile</a>
 	<li class="nav-item">
 <a class="nav-link active" aria-current="page" href="../market/market.php" class="banner w-25">Marketplace</a>
 	</li>
@@ -77,15 +77,25 @@ width: 25%;
 </div>
 </nav>
 
-<?php require_once('dbFunctions.php');
+<?php require_once("nvdigestmq/rabbitMQLib.inc");
+$request["type"]="get_pfp";
 $request["session_key"] = $_COOKIE["session_key"] ?? "";
-var pfp_url = doGetPFP($session_key);
->
+
+$client = new rabbitMQClient("nvdigestmq/nvRabbitMQ.ini", "nvdServer");
+$pfp_nurl = $client->send_request($request);
+$pfp_url=json_encode($pfp_nurl);
+?>
 
 <script>
-const button= document.getElementById("logout").onclick;
-document.getElementById("pfp").src = "<?php echo $"pfp_url"?>";
 
+const button= document.getElementById("logout").onclick;
+window.onload=function loadPFP(){
+var pfp="<?php echo "$pfp_url"?>";
+console.log(pfp);
+alert(pfp);
+
+document.getElementById("pfp").src = "<?php echo "$pfp_url"?>";
+}
 </script>
 <!--
 <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.8/dist/umd/popper.min.js" integrity="sha384-I7E8VVD/ismYTF4hNIPjVp/Zjvgyol6VFvRkX/vR+Vc4jQkC+hVqc2pM8ODewa9r" crossorigin="anonymous"></script>
