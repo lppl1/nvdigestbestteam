@@ -118,7 +118,7 @@
 		$db = dbConnection();
 		$like = "%" . $term . "%";
 
-		$sql = "SELECT g.id, title, image_url, metacritic, ROUND(AVG(r.rating), 1) AS avg_rating, COUNT(r.id) AS review_amount FROM games gLEFT JOIN reviews r ON r.game_id = g.id WHERE title LIKE ? GROUP BY g.id LIMIT 50";
+		$sql = "SELECT g.id, title, image_url, metacritic, ROUND(AVG(r.rating), 1) AS avg_rating, COUNT(r.id) AS review_amount FROM games g LEFT JOIN reviews r ON r.game_id = g.id WHERE title LIKE ? GROUP BY g.id LIMIT 50";
 
 		        if($stmt = $db->prepare($sql)){
                 	$stmt->bind_param("s", $like);
