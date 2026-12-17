@@ -1,4 +1,4 @@
-<?php require_once("../auth.php") ?>
+<?php //require_once("../auth.php") ?>
 <!DOCTYPE HTML>
 <html>
 	<head>
@@ -41,7 +41,7 @@
 
 		<script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.8/dist/umd/popper.min.js" integrity="sha384-I7E8VVD/ismYTF4hNIPjVp/Zjvgyol6VFvRkX/vR+Vc4jQkC+hVqc2pM8ODewa9r" crossorigin="anonymous"></script>
 		<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js" integrity="sha384-WyOxWvTyr1QaMPfiPJSv76iReVthorl5uWlFtZPyK0IEB0hGzo9y5Bp9mYanr8Bu" crossorigin="anonymous"></script>
-		<script src="/viewThreads.js"></script>
+		<script src="viewThreads.js"></script>
 		<script src="../loadBanner.js"></script>
 	</body>
 </html>

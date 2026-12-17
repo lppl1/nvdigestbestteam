@@ -53,7 +53,7 @@
         <h1>Log In</h1>
         <form method="post" action="login.php" id=info>
                 <label>Username:</label>
-                <input name="username"> <br> <br>
+                <input name="username" id="username"> <br> <br>
                 <label>Password:</label>
                 <input type=password name="password"> <br>
                 <input type=hidden name="type" value="login"></input>
@@ -69,7 +69,7 @@
 
         <div class=popup-mfa>
          <form method="post" action="login.php" name="verify_mfa" id="verify_mfa" >
-		 <input type=hidden name="type" value="mfa"></input>
+		 <input type=hidden name="type" value="verify_mfa"></input>
 		<button class="closePopup" type="button" id="closeMfa">X</button>
                 <h2>Verify</h2>
                 <p id=mfa_message>A code was just sent to your email. Please submit to continue.</p>

@@ -6,7 +6,7 @@ header("Content-Type: application/json");
 
 
 $allowed = ["search_games", "get_game", "watch_add", "watch_remove", "watch_list", "library_add", "library_list", "library_remove","submit_review","show_reviews","thread_list","create_thread", "thread_posts","reply","my_squads", "create_squad", "join_squad", "squad_details", "squad_nominate"
-	, "purchase", "get_wallet", "set_wallet","settings"];
+	, "purchase", "get_wallet", "set_wallet","settings","change_username","change_pass","update_pfp"];
 $type = $_POST["type"] ?? "";
 
 if (!in_array($type, $allowed, true)) {
@@ -125,11 +125,30 @@ if($type === "settings"){
 	$request["session_key"] = $_COOKIE["session_key"] ?? "";
 
 }
+//Implementing unique case for account config
+if ($type === "change_username"){
+	$request["session_key"] = $_COOKIE["session_key"] ?? "";
+	$request["new_name"]=$_POST["new_name"] ?? "";
+
+}
+if ($type === "change_pass"){
+        $request["session_key"] = $_COOKIE["session_key"] ?? "";
+        $request["new_pass"]=$_POST["new_pass"] ?? "";
+        $request["old_pass"]=$_POST["old_pass"] ?? "";
+        
+}
+
+if ($type === "update_pfp"){
+        $request["session_key"] = $_COOKIE["session_key"] ?? "";
+        $request["pfp"]=$_POST["pfp"];
+
+}
+
 
 $client = new rabbitMQClient("nvdigestmq/nvRabbitMQ.ini", "nvdServer");
-$response = $client->send_request($request);
 
-echo json_encode($response);
+$response = $client->send_request($request);
+echo(json_encode($response));
 exit();
 
 ?>
