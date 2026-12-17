@@ -3,6 +3,7 @@ const id= urlParam.get("id");
 $(document).ready(function() 
 {
 loadGame();
+loadReviews(false);
 })
 
 
@@ -135,6 +136,7 @@ $.ajax({
     console.log("Data received:",success);
         if(success){
         alert("Successfully submitted review!")
+	loadReviews(true);
         }
         else{
         alert("Something went wrong. Try again!")
@@ -223,3 +225,12 @@ $(document).on("click", ".buyGame", function(){
         }
 	});
 });
+function showAverage(reviews){
+    if(!reviews.length){ $("#gameAvg").text("Community rating: no reviews yet"); return; }
+    var sum = 0;
+    reviews.forEach(function(r){ sum += Number(r.rating); });
+    var avg = sum / reviews.length;
+    var full = Math.round(avg);
+    $("#gameAvg").text("Community rating: " + "★".repeat(full) + "☆".repeat(5 - full) + " " + avg.toFixed(1) + " (" + reviews.length + " reviews)");
+}
+
