@@ -82,18 +82,18 @@ $request["type"]="get_pfp";
 $request["session_key"] = $_COOKIE["session_key"] ?? "";
 
 $client = new rabbitMQClient("nvdigestmq/nvRabbitMQ.ini", "nvdServer");
-$pfp_nurl = $client->send_request($request);
+$pfp_url = $client->send_request($request);
 ?>
 
 <script>
-
 const button= document.getElementById("logout").onclick;
+
 window.onload=function loadPFP(){
 var pfp="<?php echo "json_encode($pfp_url)"?>";
 console.log(pfp);
 alert(pfp);
 
-document.getElementById("pfp").src="<?php echo "json_encode("$pfp_url")"?>";
+document.getElementById("pfp").src=pfp;
 }
 </script>
 <!--
