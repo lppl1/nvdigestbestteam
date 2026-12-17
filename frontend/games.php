@@ -16,6 +16,7 @@
 	<p id="gamePub">Publisher: </p>
 	<p id="gameReleased">Released: </p> 
 	<p id="gameRating">Metacritic: </p> <br> <br>
+	<p id="gameAvg">Community rating: loading...</p>
 	<h2>Prices</h2>
 	<table border="1" id="pricesTable">
 		<tr>
