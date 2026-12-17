@@ -36,7 +36,9 @@ require_once("auth.php")
 			<input type="checkbox" id="email_opt_in" checked>Email Alerts<br><br>
 			<button id="info" type="button">Save Information</button>
 		</form>
-
+		<br>
+		<a href="settings.php">View Additional Settings</a>
+		<br><br><br><br>
 		<h2>Squads</h2>
 		<ul id="squadList"></ul>
 		<input type="text" id="squadName" placeholder="Squad Name">

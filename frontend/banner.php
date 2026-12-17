@@ -92,11 +92,7 @@ $pfp_url=json_encode($pfp_nurl['pfp']);
 const button= document.getElementById("logout").onclick;
 
 window.onload=function loadPFP(){
-var pfp="<?php echo "$pfp_url" ?>";
-console.log(pfp);
-alert(pfp);
 
-document.getElementById("pfp").src=pfp;
 }
 </script>
 <!--
