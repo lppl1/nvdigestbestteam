@@ -43,6 +43,16 @@ width: 25%;
 </head>
 
 <body>
+
+<?php require_once("nvdigestmq/rabbitMQLib.inc");
+$request["type"]="get_pfp";
+$request["session_key"] = $_COOKIE["session_key"] ?? "";
+
+$client = new rabbitMQClient("nvdigestmq/nvRabbitMQ.ini", "nvdServer");
+$pfp_nurl = $client->send_request($request);
+
+$pfp_url=json_encode($pfp_nurl['pfp']);
+?>
 <nav class="navbar navbar-expand-lg navbar-dark flex-md-row bd-navbar p-2 bg-dark text-white">
 <div class="container-fluid">
 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
@@ -52,7 +62,7 @@ width: 25%;
 <div class="collapse navbar-collapse" id="navbarSupportedContent">
 <ul class="navbar-nav me-auto mb-2 mb-lg-0">
 	<li class="nav-item">
-<a class="navbar-brand" href="../profile.php"><img src="https://external-content.duckduckgo.com/iu/?u=https%3A%2F%2Fwww.spriters-resource.com%2Fmedia%2Fassets%2F490%2F509772.png%3Fupdated%3D1768327639&f=1&nofb=1&ipt=98ab043a4256ceff6b1e12a38829ceadc0380a75cf9079fda426bb467efabeab&ipo=images" alt="Logo" width="30" height="24" class="d-inline-block align-text-top" id="pfp"> Profile</a>
+<a class="navbar-brand" href="../profile.php"><img src=<?php echo $pfp_url ?> alt="Logo" width="30" height="24" class="d-inline-block align-text-top" id="pfp"> Profile</a>
 	<li class="nav-item">
 <a class="nav-link active" aria-current="page" href="../market/market.php" class="banner w-25">Marketplace</a>
 	</li>
@@ -77,21 +87,12 @@ width: 25%;
 </div>
 </nav>
 
-<?php require_once("nvdigestmq/rabbitMQLib.inc");
-$request["type"]="get_pfp";
-$request["session_key"] = $_COOKIE["session_key"] ?? "";
-
-$client = new rabbitMQClient("nvdigestmq/nvRabbitMQ.ini", "nvdServer");
-$pfp_nurl = $client->send_request($request);
-
-$pfp_url=json_encode($pfp_nurl);
-?>
 
 <script>
 const button= document.getElementById("logout").onclick;
 
 window.onload=function loadPFP(){
-var pfp="<?php echo "$pfp_url{"pfp"}"?>";
+var pfp="<?php echo "$pfp_url" ?>";
 console.log(pfp);
 alert(pfp);
 
