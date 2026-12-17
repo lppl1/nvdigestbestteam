@@ -5,7 +5,7 @@ if ! timeout 3 bash -c "</dev/tcp/100.117.227.3/5672"; then
 	exit 1
 fi
 
-sed -i 's/100.67.29.47/100.117.227.3/' /var/www/nvdigest/nvdigestmq/nvRabbitMQ.ini
+sed -i 's/100.117.227.3/100.67.29.47/' /opt/dealdigest/frontend/current/nvdigestmq/nvRabbitMQ.ini
 sudo systemctl restart apache2
 systemctl restart frontendListener
 
