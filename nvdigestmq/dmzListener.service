@@ -1,0 +1,15 @@
+[Unit]
+Description=DealDigest DMZ listener (on-demand lookups)
+After=network-online.target
+Wants=network-online.target
+StartLimitIntervalSec=0
+
+[Service]
+User=janrexpanlilio
+WorkingDirectory=/home/janrexpanlilio/git/nvdigestbestteam/dmz
+ExecStart=/usr/bin/php /home/janrexpanlilio/git/nvdigestbestteam/dmz/dmz_listener.php
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

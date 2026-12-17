@@ -1,0 +1,12 @@
+[Unit]
+Description=Hot Standby for prod-dmz
+After=network-online.target tailscaled.service
+Wants=network-online.target
+
+[Service]
+ExecStart=/usr/local/bin/dmz-standby.sh
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
