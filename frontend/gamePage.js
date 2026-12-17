@@ -234,3 +234,19 @@ function showAverage(reviews){
     $("#gameAvg").text("Community rating: " + "★".repeat(full) + "☆".repeat(5 - full) + " " + avg.toFixed(1) + " (" + reviews.length + " reviews)");
 }
 
+function loadReviews(showList){
+    $.ajax({
+        url: "searchData.php", type: "POST", dataType: "json",
+        data: {type: "show_reviews", game_id: id},
+        success: function(reviews){
+            if(!Array.isArray(reviews)) return;
+            showAverage(reviews);
+            if(showList) viewReviews(reviews);
+        }
+    });
+}
+
+var reviewPoll = null;
+$("#showReviews").on("click", function(){
+    if(!reviewPoll){ reviewPoll = setInterval(function(){ loadReviews(true); }, 5000); }
+});
