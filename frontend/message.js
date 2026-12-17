@@ -36,7 +36,7 @@ $("#verify_mfa").on("submit",function(e)
 {
 e.preventDefault();
 var loginData=$(this).serialize();
-
+loginData+="&username="+encodeURIComponent($("#username").val())
 //Send form data without page reload
 $.ajax({
         url:"login.php", 
@@ -47,6 +47,7 @@ $.ajax({
         {
     console.log("Data received:",data);
 	testCredentials(data);
+	loadHome(data.validate);
         },
         error: function(jqXHR,textStatus,error){
         console.log("ERROR: ",error);
@@ -120,7 +121,7 @@ function testCredentials(data){
 	
 	}
 	else if(data.validate==false){
-	showPopup();
+	showErrorPopup();
 	}
 	
 	}
@@ -141,8 +142,9 @@ function testCredentials(data){
 
 
 function loadHome(token){
-	window.location.replace("login.html");
-	document.cookie = "session_key="+data.validate;
+	document.cookie = "session_key="+token;
+	window.location.replace("home.php");
+	
 
 
 }
